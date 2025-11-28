@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Gana & Huda — Private</title>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg1: #ffd3e0;
+      --bg2: #e6d9ff;
+      --accent: #fca7b7;
+      --muted: #8b7f86;
+      --card: rgba(255,255,255,0.95);
+      --shadow: 0 12px 40px rgba(10,10,20,0.12);
+      --radius: 16px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Kufi Arabic", sans-serif;background: linear-gradient(180deg,var(--bg1),var(--bg2));color:#111}
+    a{color:inherit;text-decoration:none}
+
+    .centered{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px}
+
+    /* LOCK CARD */
+    .lock-card{
+      width:100%;
+      max-width:420px;
+      border-radius:28px;
+      padding:28px 26px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,255,255,0.92));
+      box-shadow: var(--shadow);
+      text-align:center;
+      position:relative;
+      overflow:visible;
+    }
+    .lock-icon{width:76px;height:76px;border-radius:22px;background:linear-gradient(180deg,#fff,#ffeef2);display:flex;align-items:center;justify-content:center;margin:6px auto 14px;font-size:32px;box-shadow:0 8px 20px rgba(252,167,183,0.16)}
+    .lock-title{font-family:"Playfair Display",serif;font-size:22px;margin:6px 0 4px}
+    .lock-sub{color:var(--muted);font-size:13px;margin-bottom:18px}
+    .pwd-input{display:flex;gap:10px;justify-content:center;align-items:center}
+    .pwd-field{flex:1;min-width:0;border:0;padding:12px 16px;border-radius:999px;background:rgba(255,255,255,0.92);font-size:15px;outline:none}
+    .btn-unlock{border:0;padding:10px 18px;background:linear-gradient(90deg,#ff9aa2,#ff6b9a);color:white;border-radius:999px;cursor:pointer;font-weight:600;box-shadow:0 8px 20px rgba(255,107,154,0.14)}
+    .hint{font-size:13px;color:var(--muted);margin-top:12px}
+
+    .shake{animation:shake .52s ease}
+    @keyframes shake{0%{transform:translateX(0)}25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-6px)}100%{transform:translateX(0)}}
+
+    /* MAIN */
+    main{display:none;min-height:100vh;padding:18px}
+    .main-wrap{max-width:980px;margin:18px auto;background:var(--card);border-radius:22px;padding:18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+
+    .site-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .title{font-family:"Playfair Display",serif;font-size:28px;margin:6px 0}
+    .subtitle{color:var(--muted);font-size:13px}
+
+    .music-toggle{width:46px;height:46px;border-radius:999px;border:2px solid rgba(0,0,0,0.04);display:flex;align-items:center;justify-content:center;background:white;cursor:pointer}
+    .music-toggle.active{box-shadow:0 10px 28px rgba(255,145,167,0.12);border-color:rgba(255,145,167,0.36)}
+
+    .dots{display:flex;gap:8px;align-items:center;margin-top:8px}
+    .dot{width:8px;height:8px;border-radius:99px;background:rgba(0,0,0,0.08)}
+    .dot.active{background:var(--accent);box-shadow:0 6px 18px rgba(252,167,183,0.12)}
+
+    /* GALLERY: fixed aspect-ratio frames so images never overflow */
+    .gallery{
+      display:grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap:16px;
+      margin-top:16px;
+    }
+    .card{
+      background:white;
+      border-radius:14px;
+      padding:8px;
+      overflow:hidden; /* important: hide overflow so images won't exceed the frame */
+      border:1px solid rgba(0,0,0,0.04);
+      display:block;
+    }
+    /* ensure consistent frame size and image fits inside */
+    .card .img-holder{
+      width:100%;
+      aspect-ratio: 3 / 4; /* frame ratio — change if you prefer a different shape */
+      position:relative;
+      overflow:hidden;
+      border-radius:10px;
+    }
+    .card img{
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      object-fit:cover; /* fills the frame without distortion */
+      display:block;
+    }
+
+    /* friendship text */
+    .friend-text{margin-top:18px;background:linear-gradient(90deg,rgba(255,255,255,0.98),rgba(255,255,255,0.99));border-radius:14px;padding:14px 16px;font-family:"Playfair Display",serif;font-size:16px;color:#333;border:1px solid rgba(0,0,0,0.03);box-shadow:0 10px 30px rgba(10,10,20,0.04);max-width:900px;margin-left:auto;margin-right:auto}
+
+    .main-bubble{position:absolute; left:20px; bottom:120px; background:white; padding:12px 14px; border-radius:14px; box-shadow:0 18px 40px rgba(10,10,12,0.08); border:1px solid rgba(0,0,0,0.04); max-width:320px; font-size:15px; font-family:"Playfair Display", serif;}
+
+    /* From Huda box */
+    .from-huda{margin-top:18px;background:linear-gradient(180deg, rgba(255,245,246,0.98), rgba(255,238,241,0.98));border:1px solid rgba(252,167,183,0.28);padding:18px;border-radius:16px;box-shadow:0 18px 50px rgba(252,167,183,0.06);max-width:980px;margin-left:auto;margin-right:auto;font-family:"Playfair Display",serif;color:#3b2f34;font-size:16px;line-height:1.5}
+    .from-huda .label{font-weight:700;color:#b84c63;margin-bottom:8px;font-size:14px}
+
+    .credit{margin-top:16px;color:var(--muted);font-size:13px;text-align:center}
+
+    /* responsive */
+    @media (max-width:720px){
+      .card .img-holder{aspect-ratio: 4 / 5}
+      .card img{object-position:center}
+      .title{font-size:22px}
+      .from-huda{padding:14px;font-size:15px}
+    }
+    @media (max-width:460px){
+      .gallery{grid-template-columns:1fr;gap:12px}
+      .card .img-holder{aspect-ratio: 16 / 9}
+      .from-huda{font-size:14px}
+      .main-bubble{left:12px;bottom:100px}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOCK SCREEN (always shown first) -->
+  <div id="lockScreen" class="centered" aria-hidden="false">
+    <div class="lock-card" role="dialog" aria-labelledby="lockTitle" aria-describedby="lockDesc">
+      <div class="lock-icon">🔒</div>
+      <div id="lockTitle" class="lock-title">Secret Space</div>
+      <div id="lockDesc" class="lock-sub">Enter the secret word to unlock. (password = <strong>love</strong>)</div>
+
+      <form id="pwdForm" class="pwd-input" autocomplete="off">
+        <input id="pwdField" class="pwd-field" type="password" placeholder="Secret Word..." aria-label="password" required>
+        <button class="btn-unlock" type="submit">UNLOCK</button>
+      </form>
+
+      <div id="pwdHint" class="hint">First successful unlock will play the song.</div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <main id="mainContent" aria-hidden="true">
+    <div class="main-wrap">
+      <div class="site-header">
+        <div>
+          <div class="title">Gana &amp; Huda:</div>
+          <div class="subtitle">A Timeless Bond</div>
+          <div class="dots" aria-hidden="true" style="margin-top:10px">
+            <div class="dot active"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;align-items:center;gap:12px">
+          <button id="musicToggle" class="music-toggle" aria-pressed="false" title="Toggle music">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+              <path d="M9 17a3 3 0 100-6 3 3 0 000 6z" stroke="#ff6b9a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M9 14V5l10-2v9" stroke="#ff6b9a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <button id="lockAgain" class="music-toggle" title="Lock again" style="width:44px;height:44px;border-radius:10px;padding:6px;background:transparent;border:1px solid rgba(0,0,0,0.04)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+              <path d="M17 11V8a5 5 0 10-10 0v3" stroke="#777" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="3" y="11" width="18" height="10" rx="2" stroke="#777" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      
+      <div class="gallery" id="gallery">
+        <div class="card"><div class="img-holder"><img src="WhatsApp Image 2025-11-27 at 19.46.04_10e701a4.jpg" alt="photo 1"></div></div>
+        <div class="card"><div class="img-holder"><img src="WhatsApp Image 2025-11-27 at 19.46.04_16ff463e.jpg" alt="photo 2"></div></div>
+        <div class="card"><div class="img-holder"><img src="WhatsApp Image 2025-11-27 at 19.46.04_4e2936da.jpg" alt="photo 3"></div></div>
+        <div class="card"><div class="img-holder"><img src="WhatsApp Image 2025-11-27 at 19.46.04_e338be68.jpg" alt="photo 4"></div></div>
+        <div class="card"><div class="img-holder"><img src="WhatsApp Image 2025-11-27 at 19.46.05_5297bb8c.jpg" alt="photo 5"></div></div>
+        <div class="card"><div class="img-holder"><img src="WhatsApp Image 2025-11-27 at 19.46.04_10e701a4.jpg" alt="photo 6"></div></div>
+      </div>
+
+      <div class="friend-text">
+        A friendship like ours is a rare masterpiece — thank you for being you. Forever and always.
+      </div>
+
+      <div class="main-bubble" id="mainBubble">Dear Gana, I love you 1000% and forever!</div>
+
+      <div class="from-huda" id="fromHuda">
+        <div class="label">From Huda — A note to my dearest Gana</div>
+        <div class="message">
+          My sweetest Gana,<br><br>
+          Every moment with you feels like a small miracle — your laugh, your kindness, and the way you make simple days feel special.  
+          Thank you for being my best friend, my partner in little adventures, and my forever support. I love you more than words can say — today, tomorrow, and always.
+          <br><br>
+          With all my heart,<br>
+          Huda
+        </div>
+      </div>
+
+      <div class="credit">Made with ❤ by Youssef Joe</div>
+    </div>
+  </main>
+
+  <!-- AUDIO: ./audio/song.mp3 -->
+  <audio id="bgAudio" src="10.Khalik_Maaaya.mp3" preload="auto"></audio>
+
+  <script>
+    (function(){
+      const LOCK_PWD = "love";
+      const lockScreen = document.getElementById('lockScreen');
+      const mainContent = document.getElementById('mainContent');
+      const form = document.getElementById('pwdForm');
+      const pwdField = document.getElementById('pwdField');
+      const hint = document.getElementById('pwdHint');
+      const audio = document.getElementById('bgAudio');
+      const musicToggle = document.getElementById('musicToggle');
+      const lockAgain = document.getElementById('lockAgain');
+
+      // NOTE: lock screen now always shows first (we do NOT auto-unlock from localStorage)
+      showLock();
+
+      form.addEventListener('submit', function(ev){
+        ev.preventDefault();
+        const val = (pwdField.value || "").trim();
+        if(val === LOCK_PWD){
+          // set flag if you want to remember played audio but we do not auto-unlock
+          if(!localStorage.getItem('played')){
+            audio.play().then(()=> {
+              musicToggle.classList.add('active');
+              musicToggle.setAttribute('aria-pressed','true');
+            }).catch(err => console.warn("play failed:", err));
+            localStorage.setItem('played','1');
+            hint.textContent = "Music started — enjoy 🎵";
+          } else {
+            hint.textContent = "You're in — welcome!";
+          }
+          showMain();
+          pwdField.value = "";
+        } else {
+          pwdField.classList.remove('shake');
+          void pwdField.offsetWidth;
+          pwdField.classList.add('shake');
+          pwdField.value = "";
+          pwdField.focus();
+        }
+      });
+
+      musicToggle.addEventListener('click', function(){
+        if(audio.paused){
+          audio.play().catch(e=>console.warn(e));
+          musicToggle.classList.add('active');
+          musicToggle.setAttribute('aria-pressed','true');
+        } else {
+          audio.pause();
+          musicToggle.classList.remove('active');
+          musicToggle.setAttribute('aria-pressed','false');
+        }
+      });
+
+      lockAgain.addEventListener('click', function(){
+        // hide main and show lock again
+        audio.pause();
+        musicToggle.classList.remove('active');
+        showLock();
+      });
+
+      function showMain(){
+        lockScreen.style.display = 'none';
+        mainContent.style.display = 'block';
+        mainContent.setAttribute('aria-hidden','false');
+        // scroll to top so header visible
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      function showLock(){
+        mainContent.style.display = 'none';
+        lockScreen.style.display = 'flex';
+        mainContent.setAttribute('aria-hidden','true');
+        setTimeout(()=> pwdField.focus(), 140);
+      }
+
+      // click gallery image to open full image
+      document.getElementById('gallery').addEventListener('click', function(e){
+        const img = e.target.closest('img');
+        if(img && img.src) window.open(img.src,'_blank');
+      });
+
+      // focus password initially
+      setTimeout(()=> pwdField.focus(), 300);
+
+    })();
+  </script>
+</body>
+</html>
